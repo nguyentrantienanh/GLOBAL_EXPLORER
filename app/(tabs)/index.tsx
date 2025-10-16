@@ -122,7 +122,7 @@ export default function HomePage() {
         <Image
           source={{ uri: item.flags?.png }}
           style={styles.flag}
-          defaultSource={require('../../assets/poster.png')}
+          defaultSource={require('../../assets/logo1.png')}
         />
         <View style={styles.countryInfo}>
           <Text style={[styles.countryName, { color: colors.text }]}>{item.name?.common || (language === 'vi' ? 'Không rõ' : 'Unknown')}</Text>

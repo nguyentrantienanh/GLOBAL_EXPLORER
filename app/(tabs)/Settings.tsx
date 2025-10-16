@@ -1,10 +1,9 @@
-import { Picker } from '@react-native-picker/picker';
 import React, { useState } from 'react';
 import {
   Alert,
-  Image,
   Linking,
   Modal,
+  Pressable,
   StyleSheet,
   Switch,
   Text,
@@ -24,6 +23,7 @@ export default function SettingsPage() {
   const text = localeText[language];
 
   const [isRatingModalVisible, setRatingModalVisible] = useState(false);
+  const [isLanguageModalVisible, setLanguageModalVisible] = useState(false);
   const [rating, setRating] = useState(0);
 
   const handleLink = (url: string) => {
@@ -35,31 +35,34 @@ export default function SettingsPage() {
   };
 
   const handleSubmitRating = () => {
-    if (rating === 0) return; // Prevent submission if no rating is given
-
+    if (rating === 0) return;
     setRatingModalVisible(false);
-
     const title = rating >= 4 ? 'Cảm ơn bạn!' : 'Cảm ơn bạn đã góp ý';
-    const message = rating >= 4
+    const message =
+      rating >= 4
         ? 'Sự ủng hộ của bạn là động lực lớn để chúng tôi phát triển ứng dụng tốt hơn.'
         : 'Chúng tôi sẽ ghi nhận và cố gắng cải thiện ứng dụng trong các phiên bản tới.';
-
     Alert.alert(title, message);
-    setRating(0); // Reset rating for the next time
+    setRating(0);
+  };
+
+  const handleLanguageChange = (lang: 'vi' | 'en') => {
+    setLanguage(lang);
+    setLanguageModalVisible(false);
   };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Header: Top-left aligned */}
+      {/* Header */}
       <View style={styles.headerContainer}>
         <Feather name="settings" size={28} color={colors.primary} style={styles.headerIcon} />
-        <Text style={[styles.title, { color: colors.text }]}>Cài đặt</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{language === 'vi' ? 'Cài đặt' : 'Settings'}</Text>
       </View>
 
       {/* Content */}
       <View style={styles.contentWrapper}>
         {/* Settings Card */}
-        <Text style={[styles.cardTitle, { color: colors.subtitle }]}>Cài đặt chung</Text>
+        <Text style={[styles.cardTitle, { color: colors.subtitle }]}> {language === 'vi' ? 'Cài đặt chung' : 'General Settings'}</Text>
         <View style={[styles.card, { backgroundColor: colors.card, shadowColor: colors.shadow ?? '#000' }]}>
           {/* Dark mode */}
           <View style={styles.row}>
@@ -70,8 +73,9 @@ export default function SettingsPage() {
             <Switch
               value={theme === 'dark'}
               onValueChange={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-              thumbColor={theme === 'dark' ? colors.text : '#fff'}
+              thumbColor={'#fff'}
               trackColor={{ false: colors.border, true: colors.primary }}
+              ios_backgroundColor={colors.border}
             />
           </View>
 
@@ -83,42 +87,34 @@ export default function SettingsPage() {
               <MaterialIcons name="language" size={22} color={colors.primary} />
               <Text style={[styles.rowLabel, { color: colors.text }]}>{text.language}</Text>
             </View>
-            <View style={{ minWidth: 140, width: 180 }}>
-              <Picker
-                selectedValue={language}
-                onValueChange={(itemValue: 'vi' | 'en') => setLanguage(itemValue)}
-                style={{ color: colors.text, backgroundColor: 'transparent' }}
-                dropdownIconColor={colors.text}
-              >
-                <Picker.Item label="Tiếng Việt" value="vi" color={colors.text} />
-                <Picker.Item label="English" value="en" color={colors.text} />
-              </Picker>
-            </View>
+            <TouchableOpacity
+              style={[styles.languageButton, { backgroundColor: colors.chipBg }]}
+              onPress={() => setLanguageModalVisible(true)}
+            >
+              <Text style={{ color: colors.text }}>{language === 'vi' ? 'Tiếng Việt' : 'English'}</Text>
+              <Feather name="chevron-down" size={18} color={colors.text} style={{ marginLeft: 6 }} />
+            </TouchableOpacity>
           </View>
         </View>
 
-        {/* Support Card */}
-        <Text style={[styles.cardTitle, { color: colors.subtitle }]}>Hỗ trợ</Text>
+        {/* Support Card... */}
+        <Text style={[styles.cardTitle, { color: colors.subtitle }]}> {language === 'vi' ? 'Hỗ trợ & Phản hồi' : 'Support & Feedback'}</Text>
         <View style={[styles.card, { backgroundColor: colors.card, shadowColor: colors.shadow ?? '#000' }]}>
-          {/* Send Feedback */}
           <TouchableOpacity onPress={() => handleLink('mailto:nttanh0412@gmail.com')}>
             <View style={styles.row}>
               <View style={styles.rowLeft}>
                 <Feather name="mail" size={20} color={colors.primary} />
-                <Text style={[styles.rowLabel, { color: colors.text }]}>Gửi phản hồi</Text>
+                <Text style={[styles.rowLabel, { color: colors.text }]}> {language === 'vi' ? 'Gửi email phản hồi' : 'Send Feedback'}</Text>
               </View>
               <Feather name="chevron-right" size={22} color={colors.subtitle} />
             </View>
           </TouchableOpacity>
-
           <View style={[styles.separator, { backgroundColor: colors.border }]} />
-
-          {/* Rate App */}
           <TouchableOpacity onPress={() => setRatingModalVisible(true)}>
             <View style={styles.row}>
               <View style={styles.rowLeft}>
                 <Feather name="star" size={20} color={colors.primary} />
-                <Text style={[styles.rowLabel, { color: colors.text }]}>Đánh giá ứng dụng</Text>
+                <Text style={[styles.rowLabel, { color: colors.text }]}> {language === 'vi' ? 'Đánh giá ứng dụng' : 'Rate the App'}</Text>
               </View>
               <Feather name="chevron-right" size={22} color={colors.subtitle} />
             </View>
@@ -127,44 +123,37 @@ export default function SettingsPage() {
 
         {/* App Info */}
         <View style={styles.infoContainer}>
-          <Text style={[styles.appAuthor, { color: colors.subtitle }]}>Phát triển bởi Nguyễn Trần Tiến Anh</Text>
-          <Text style={[styles.appVersion, { color: colors.subtitle }]}>Phiên bản 1.0.0</Text>
+          <Text style={[styles.appAuthor, { color: colors.subtitle }]}> {language === 'vi' ? 'Phát triển bởi Nguyễn Trần Tiến Anh' : 'Developed by  Nguyen Tran Tien Anh'} </Text>
+          <Text style={[styles.appVersion, { color: colors.subtitle }]}> {language === 'vi' ? 'Phiên bản ứng dụng 1.0.1' : 'App Version 1.0.1'} </Text>
         </View>
       </View>
 
       {/* Rating Modal */}
+      <Modal visible={isRatingModalVisible} transparent animationType="fade">
+        {/* ...rating modal code... */}
+      </Modal>
+
+      {/* Language Selection Modal */}
       <Modal
+        visible={isLanguageModalVisible}
+        transparent
         animationType="fade"
-        transparent={true}
-        visible={isRatingModalVisible}
-        onRequestClose={() => setRatingModalVisible(false)}
+        onRequestClose={() => setLanguageModalVisible(false)}
       >
-        <View style={styles.modalContainer}>
-          <View style={[styles.modalView, { backgroundColor: colors.card, shadowColor: colors.shadow ?? '#000' }]}>
-            <Text style={[styles.modalTitle, { color: colors.text }]}>Bạn thấy ứng dụng này thế nào?</Text>
-            <View style={styles.starsContainer}>
-              {[1, 2, 3, 4, 5].map(star => (
-                <TouchableOpacity key={star} onPress={() => setRating(star)}>
-                  <MaterialIcons
-                    name={star <= rating ? 'star' : 'star-border'}
-                    size={40}
-                    color="#FFC107" // Gold color for stars
-                  />
-                </TouchableOpacity>
-              ))}
-            </View>
-            <TouchableOpacity
-              style={[styles.submitButton, { backgroundColor: rating > 0 ? colors.primary : colors.border }]}
-              onPress={handleSubmitRating}
-              disabled={rating === 0}
-            >
-              <Text style={[styles.submitButtonText, { color: rating > 0 ? '#fff' : colors.subtitle }]}>Gửi đánh giá</Text>
+        <Pressable style={styles.modalContainer} onPress={() => setLanguageModalVisible(false)}>
+          <Pressable style={[styles.languageModalView, { backgroundColor: colors.card }]}>
+            <Text style={[styles.modalTitle, { color: colors.text }]}> {language === 'vi' ? 'Chọn ngôn ngữ' : 'Select Language'} </Text>
+            <TouchableOpacity style={styles.languageOption} onPress={() => handleLanguageChange('vi')}>
+              <Text style={[styles.languageOptionText, { color: colors.text }]}> {language === 'vi' ? 'Tiếng Việt' : 'Vietnamese'}</Text>
+              {language === 'vi' && <Feather name="check" size={22} color={colors.primary} />}
             </TouchableOpacity>
-            <TouchableOpacity style={styles.closeButton} onPress={() => setRatingModalVisible(false)}>
-                <Text style={{color: colors.subtitle}}>Để sau</Text>
+            <View style={[styles.separator, { backgroundColor: colors.border, marginVertical: 4 }]} />
+            <TouchableOpacity style={styles.languageOption} onPress={() => handleLanguageChange('en')}>
+              <Text style={[styles.languageOptionText, { color: colors.text }]}> {language === 'vi' ? 'Tiếng Anh' : 'English'}</Text>
+              {language === 'en' && <Feather name="check" size={22} color={colors.primary} />}
             </TouchableOpacity>
-          </View>
-        </View>
+          </Pressable>
+        </Pressable>
       </Modal>
     </SafeAreaView>
   );
@@ -211,6 +200,13 @@ const styles = StyleSheet.create({
   rowLeft: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   rowLabel: { fontSize: 16, fontWeight: '600' },
   separator: { height: 1, width: '100%', opacity: 0.3 },
+  languageButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
   infoContainer: { alignItems: 'center', marginTop: 32, marginBottom: 16 },
   appAuthor: { fontSize: 14, marginBottom: 4 },
   appVersion: { fontSize: 13 },
@@ -243,5 +239,23 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   submitButtonText: { fontSize: 16, fontWeight: 'bold' },
-  closeButton: {padding: 8}
-})
+  closeButton: { padding: 8 },
+
+  // Language Modal Styles
+  languageModalView: {
+    width: '80%',
+    maxWidth: 320,
+    borderRadius: 16,
+    padding: 16,
+  },
+  languageOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 16,
+    paddingHorizontal: 8,
+  },
+  languageOptionText: {
+    fontSize: 16,
+  },
+});

@@ -9,19 +9,23 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash1.png",
+      "image": "./assets/logo1.png",
       "resizeMode": "contain",
-      "backgroundColor": "#1976d2"
+      "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tienanh.tracuquocgia",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
-       "package": "com.tienanh.tracuquocgia",  // tất cả chữ thường, không dấu
+      "package": "com.tienanh.tracuquocgia",
       "versionCode": 2,
       "adaptiveIcon": {
-       "foregroundImage": "./assets/logo1.png",
-       "backgroundColor": "#1976d2"
+        "foregroundImage": "./assets/logo1.png",
+        "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false

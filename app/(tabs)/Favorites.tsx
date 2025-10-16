@@ -85,7 +85,7 @@ export default function FavoritesPage() {
         }}
         activeOpacity={0.7}
       >
-        <MaterialCommunityIcons name="heart" size={24} color={colors.primary} />
+        <MaterialCommunityIcons name="heart" size={24} color={colors.danger} />
       </TouchableOpacity>
     </TouchableOpacity>
   );
@@ -103,7 +103,7 @@ export default function FavoritesPage() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }] }>
       <View style={[styles.header, { backgroundColor: colors.card, borderBottomColor: colors.border }] }>
-        <MaterialCommunityIcons name="heart" size={24} color={colors.primary} />
+        <MaterialCommunityIcons name="heart" size={24} color={colors.danger} />
         <Text style={[styles.title, { color: colors.text }]}>{language === 'vi' ? 'Yêu thích' : 'Favorites'}</Text>
         <Text style={[styles.subtitle, { color: colors.subtitle }]}>{favorites.length} {language === 'vi' ? 'quốc gia' : 'countries'}</Text>
       </View>

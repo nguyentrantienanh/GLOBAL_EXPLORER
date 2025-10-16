@@ -7,14 +7,24 @@
     "development": {
       "developmentClient": true,
       "android": {"buildType": "apk"},
-      "distribution": "internal"
+      "distribution": "internal",
+      "ios": {
+        "enterpriseProvisioning": "adhoc"   // xuất .ipa cài trực tiếp (đăng ký UDID)
+      }
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "android": { "buildType": "apk" },    // (tùy chọn) cũng ra .apk ở preview
+      "ios": {
+        "enterpriseProvisioning": "adhoc"   // xuất .ipa cài trực tiếp (đăng ký UDID)
+      }
     },
     "production": {
       "autoIncrement": true,
-      "android": {"buildType": "app-bundle"}
+      "android": {"buildType": "app-bundle"},
+       "ios": {
+        
+      }
     }
   },
   "submit": {
