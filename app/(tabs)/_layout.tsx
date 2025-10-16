@@ -1,59 +1,29 @@
-import React from 'react';
-import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { Link, Tabs } from 'expo-router';
-import { Pressable } from 'react-native';
-
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
-
-// You can explore the built-in icon families and icons on the web at https://icons.expo.fyi/
-function TabBarIcon(props: {
-  name: React.ComponentProps<typeof FontAwesome>['name'];
-  color: string;
-}) {
-  return <FontAwesome size={28} style={{ marginBottom: -3 }} {...props} />;
-}
+import { Tabs } from "expo-router";
+import { useAppContext } from "../../components/AppContext";
+import CustomTabBar from "../../components/custom-tab-bar";
+import { localeText } from "../../constants/locale";
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const { language, theme } = useAppContext();
+  const text = localeText[language];
+  const isDark = theme === 'dark';
 
   return (
     <Tabs
+      tabBar={(props) => <CustomTabBar {...props} />}
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
-        headerShown: useClientOnlyValue(false, true),
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Tab One',
-          tabBarIcon: ({ color }) => <TabBarIcon name="code" color={color} />,
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable>
-                {({ pressed }) => (
-                  <FontAwesome
-                    name="info-circle"
-                    size={25}
-                    color={Colors[colorScheme ?? 'light'].text}
-                    style={{ marginRight: 15, opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="two"
-        options={{
-          title: 'Tab Two',
-          tabBarIcon: ({ color }) => <TabBarIcon name="code" color={color} />,
-        }}
-      />
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: isDark ? "#18181b" : "#fff",
+          borderTopColor: isDark ? "#27272a" : "#e5e7eb",
+        }
+      }}
+    >
+      <Tabs.Screen name="Explore" options={{ title: language === 'vi' ? "Khám phá" : "Explore" }} />
+      <Tabs.Screen name="Compare" options={{ title: language === 'vi' ? "So sánh" : "Compare" }} />
+      <Tabs.Screen name="index" options={{ title: language === 'vi' ? "Trang chủ" : "Home" }} />
+      <Tabs.Screen name="Favorites" options={{ title: language === 'vi' ? "Yêu thích" : "Favorites" }} />
+      <Tabs.Screen name="Settings" options={{ title: language === 'vi' ? "Cài đặt" : "Settings" }} />
     </Tabs>
   );
 }
