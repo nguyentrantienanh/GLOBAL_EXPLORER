@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Tra cứu quốc gia",
-    "slug": "tra-cuu-quoc-gia",
+    "name": "GLOBAL EXPLORER",
+    "slug":  "globalexplorer",
     "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/logo1.png",

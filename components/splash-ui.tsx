@@ -1,36 +1,34 @@
 import React from 'react';
-import { Image, SafeAreaView, StyleSheet, Text, View } from 'react-native';
-import { Circle, Svg } from 'react-native-svg';
+import { Image, SafeAreaView, StyleSheet, View, Text } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Svg, Circle } from 'react-native-svg';
 
 export default function SplashUI() {
   return (
     <View style={styles.wrapper}>
-      {/* SVG Background Pattern */}
-      <Svg height="100%" width="100%" style={{ position: 'absolute' }}>
-        {/* Abstract circles with low opacity */}
-        <Circle cx="-5%" cy="20%" r={160} fill="rgba(66, 153, 225, 0.07)" />
-        <Circle cx="95%" cy="65%" r={220} fill="rgba(99, 179, 237, 0.07)" />
-        <Circle cx="30%" cy="105%" r={150} fill="rgba(127, 205, 255, 0.07)" />
+      {/* Gradient nền không gian */}
+      <LinearGradient
+        colors={['#0a0f2c', '#041437', '#001220']}
+        style={StyleSheet.absoluteFillObject}
+      />
+
+      {/* Hiệu ứng ánh sáng mờ & hành tinh xa */}
+      <Svg height="100%" width="100%" style={StyleSheet.absoluteFill}>
+        <Circle cx="10%" cy="15%" r={120} fill="rgba(66,153,225,0.05)" />
+        <Circle cx="90%" cy="70%" r={180} fill="rgba(99,179,237,0.05)" />
+        <Circle cx="40%" cy="100%" r={140} fill="rgba(127,205,255,0.05)" />
       </Svg>
 
-      {/* Content layered on top */}
-      <SafeAreaView style={styles.contentContainer}>
-        <View style={styles.topSection}>
-        
-          <Image
-            source={require('../assets/logo1.png')}  
-            style={styles.icon}
-            resizeMode="contain"
-          />
-          <Text style={styles.appName}>Tra Cứu Quốc Gia</Text>
-        </View>
-
-        
+      <SafeAreaView style={styles.centerContainer}>
+        {/* Logo nằm giữa */}
         <Image
-          source={require('../assets/splash1.png')}  
-          style={styles.splashImage}
+          source={require('../assets/logo1.png')} // logo quả địa cầu
+          style={styles.logo}
           resizeMode="contain"
         />
+        <Text style={{ color: '#fff', marginTop: 20, fontSize: 18, fontWeight: '600' }}>
+          GLOBAL EXPLORER
+        </Text>
       </SafeAreaView>
     </View>
   );
@@ -39,30 +37,15 @@ export default function SplashUI() {
 const styles = StyleSheet.create({
   wrapper: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#000',
   },
-  contentContainer: {
+  centerContainer: {
     flex: 1,
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     alignItems: 'center',
   },
-  topSection: {
-    alignItems: 'center',
-    paddingTop: 155,
-  },
-  icon: {
-    width: 120,
-    height: 120,
-  },
-  appName: {
-    marginTop: 20,
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#1F2937',
-  },
-  splashImage: {
-    width: '200%',
-    height: 300,
-    marginBottom: -40,
+  logo: {
+    width: 220,
+    height: 220,
   },
 });
