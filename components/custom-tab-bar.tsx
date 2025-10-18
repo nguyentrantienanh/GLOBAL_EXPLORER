@@ -120,6 +120,7 @@ export default function CustomTabBar({ state, descriptors, navigation }: BottomT
 
 const styles = StyleSheet.create({
   wrap: {
+     
     position: "absolute",
     left: 0,
     right: 0,
@@ -131,20 +132,19 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   pill: {
+    
     position: "absolute",
-    left: 16,
-    right: 16,
-    bottom: 8,
+    left: 0,
+    right: 0,
+     
     height: 64,
     backgroundColor: COLORS.bg,
-    borderRadius: 20,
+    borderTopStartRadius: 32,
+    borderTopEndRadius: 32,
     borderWidth: 1,
     borderColor: COLORS.border,
     shadowColor: "#000",
-    shadowOpacity: 0.08,
-    shadowOffset: { width: 0, height: 6 },
-    shadowRadius: 12,
-    elevation: 6,
+    
   },
   side: {
     flexDirection: "row",
