@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     right: 0,
-    bottom: 25,
+    bottom: 0,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-end",
@@ -137,11 +137,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
      
-    height: 64,
+    height: 80,
     backgroundColor: COLORS.bg,
     borderTopStartRadius: 32,
     borderTopEndRadius: 32,
-    borderWidth: 1,
+    borderWidth: 3,
     borderColor: COLORS.border,
     shadowColor: "#000",
     

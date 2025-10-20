@@ -102,23 +102,31 @@ export default function CountryDetail() {
     }
   };
 
-  const openMap = () => {
-    if (!country?.latlng || country.latlng.length < 2) {
-      Alert.alert('Lỗi', 'Không thể tìm thấy tọa độ của quốc gia này');
-      return;
-    }
+ const openMap = async () => {
+  if (!country?.latlng || country.latlng.length < 2) {
+    Alert.alert(language === 'vi' ? 'Lỗi' : 'Error',
+                language === 'vi' ? 'Không thể tìm thấy tọa độ của quốc gia này'
+                                   : 'Coordinates not available for this country');
+    return;
+  }
 
-    const [lat, lng] = country.latlng;
-    const url = Platform.select({
-      ios: `http://maps.apple.com/?ll=${lat},${lng}&z=6`,
-      android: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
-      default: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=6/${lat}/${lng}`
+  const [lat, lng] = country.latlng;
+  const zoom = 6; // có thể chỉnh 3–12 tùy bạn
+  const osmUrl = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=${zoom}/${lat}/${lng}`;
+
+  try {
+    // mở trong trình duyệt in-app (Expo)
+    await WebBrowser.openBrowserAsync(osmUrl);
+  } catch {
+    // fallback nếu WebBrowser lỗi
+    Linking.openURL(osmUrl).catch(() => {
+      Alert.alert(language === 'vi' ? 'Lỗi' : 'Error',
+                  language === 'vi' ? 'Không thể mở OpenStreetMap'
+                                     : 'Unable to open OpenStreetMap');
     });
-    
-    Linking.openURL(url).catch(() => {
-      Alert.alert('Lỗi', 'Không thể mở ứng dụng bản đồ');
-    });
-  };
+  }
+};
+
 
   const openWikipedia = async () => {
     if (!country?.name?.common) {
@@ -239,6 +247,29 @@ export default function CountryDetail() {
             </View>
           </View>
         </View>
+{/* Action Buttons */}
+<View style={styles.actionButtons}>
+ <TouchableOpacity
+  style={[styles.actionButton, { backgroundColor: colors.primary }]}
+  activeOpacity={0.8}
+  onPress={openMap}
+>
+  <MaterialCommunityIcons name="map-marker-radius-outline" size={22} color="#fff" />
+  <Text style={styles.actionText}>
+    {language === "vi" ? "Mở bản đồ" : "Open Map"}
+  </Text>
+</TouchableOpacity>
+
+
+  <TouchableOpacity
+    style={[styles.actionButton, { backgroundColor: (colors as any).success ?? "#10B981" }]}
+    activeOpacity={0.8}
+    onPress={openWikipedia}
+  >
+    <MaterialCommunityIcons name="wikipedia" size={22} color="#fff" />
+    <Text style={styles.actionText}>{language === "vi" ? "Xem Wikipedia" : "View Wikipedia"}</Text>
+  </TouchableOpacity>
+</View>
 
         {/* Geography Section */}
         <InfoSection
@@ -355,17 +386,7 @@ export default function CountryDetail() {
           </View>
         </View>
 
-        {/* Action Buttons */}
-        <View style={styles.actionButtons}>
-          <TouchableOpacity style={[styles.mapButton, { backgroundColor: colors.primary, shadowColor: colors.primary }]} onPress={openMap}>
-            <MaterialCommunityIcons name="map" size={24} color="#FFFFFF" />
-            <Text style={styles.buttonText}>{language === 'vi' ? 'Mở bản đồ' : 'Open map'}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.wikiButton, { backgroundColor: (colors as any).success ?? "#10B981", shadowColor: (colors as any).success ?? "#10B981" }]} onPress={openWikipedia}>
-            <MaterialCommunityIcons name="wikipedia" size={24} color="#FFFFFF" />
-            <Text style={styles.buttonText}>{language === 'vi' ? 'Xem Wikipedia' : 'View Wikipedia'}</Text>
-          </TouchableOpacity>
-        </View>
+         
       </ScrollView>
     </SafeAreaView>
   );
@@ -654,11 +675,7 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 6,
   },
-  actionButtons: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    gap: 12,
-  },
+ 
   mapButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -758,4 +775,32 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 2,
   },
+  actionButtons: {
+    marginHorizontal: 20,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 16,
+    gap: 12,
+  },
+  actionButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 12,
+    borderRadius: 14,
+    shadowColor: "#000",
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
+  },
+  actionText: {
+    color: "#fff",
+    fontWeight: "600",
+    fontSize: 15,
+    letterSpacing: 0.3,
+  },
+
 });

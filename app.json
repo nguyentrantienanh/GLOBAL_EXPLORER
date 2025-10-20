@@ -1,8 +1,8 @@
 {
   "expo": {
     "name": "GLOBAL EXPLORER",
-    "slug":  "globalexplorer",
-    "version": "1.0.1",
+    "slug": "globalexplorer",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./assets/logo1.png",
     "scheme": "carmart",
@@ -24,7 +24,7 @@
       "package": "com.tienanh.tracuquocgia",
       "versionCode": 2,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/logo1.png",
+        "foregroundImage": "./assets/logo2.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
@@ -45,9 +45,9 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "293a3c7b-eed7-4480-89d4-6f95dc01f97a"
+        "projectId": "5e584c96-1f84-432a-ad84-270ebac0ddca"
       }
     },
-    "owner": "nguyentrantienanh"
+    "owner": "pinhanh"
   }
 }

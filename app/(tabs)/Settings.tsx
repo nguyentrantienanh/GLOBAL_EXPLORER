@@ -26,13 +26,21 @@ export default function SettingsPage() {
   const [isLanguageModalVisible, setLanguageModalVisible] = useState(false);
   const [rating, setRating] = useState(0);
 
-  const handleLink = (url: string) => {
-    Linking.canOpenURL(url).then(supported => {
-      if (supported) {
-        Linking.openURL(url);
-      }
-    });
-  };
+const handleLink = async (url: string) => {
+  try {
+    const supported = await Linking.canOpenURL(url);
+    if (supported) {
+      await Linking.openURL(url);
+    } else {
+      console.log("Không thể mở link:", url);
+      alert("Thiết bị của bạn không hỗ trợ mở đường dẫn này.");
+    }
+  } catch (error) {
+    console.error("Lỗi mở link:", error);
+    alert("Không thể mở ứng dụng Email.");
+  }
+};
+
 
   const handleSubmitRating = () => {
     if (rating === 0) return;
@@ -101,14 +109,17 @@ export default function SettingsPage() {
         <Text style={[styles.cardTitle, { color: colors.subtitle }]}> {language === 'vi' ? 'Hỗ trợ & Phản hồi' : 'Support & Feedback'}</Text>
         <View style={[styles.card, { backgroundColor: colors.card, shadowColor: colors.shadow ?? '#000' }]}>
           <TouchableOpacity onPress={() => handleLink('mailto:nttanh0412@gmail.com')}>
-            <View style={styles.row}>
-              <View style={styles.rowLeft}>
-                <Feather name="mail" size={20} color={colors.primary} />
-                <Text style={[styles.rowLabel, { color: colors.text }]}> {language === 'vi' ? 'Gửi email phản hồi' : 'Send Feedback'}</Text>
-              </View>
-              <Feather name="chevron-right" size={22} color={colors.subtitle} />
-            </View>
-          </TouchableOpacity>
+  <View style={styles.row}>
+    <View style={styles.rowLeft}>
+      <Feather name="mail" size={20} color={colors.primary} />
+      <Text style={[styles.rowLabel, { color: colors.text }]}>
+        {language === 'vi' ? 'Gửi email phản hồi' : 'Send Feedback'}
+      </Text>
+    </View>
+    <Feather name="chevron-right" size={22} color={colors.subtitle} />
+  </View>
+</TouchableOpacity>
+
           <View style={[styles.separator, { backgroundColor: colors.border }]} />
           <TouchableOpacity onPress={() => setRatingModalVisible(true)}>
             <View style={styles.row}>
@@ -124,13 +135,48 @@ export default function SettingsPage() {
         {/* App Info */}
         <View style={styles.infoContainer}>
           <Text style={[styles.appAuthor, { color: colors.subtitle }]}> {language === 'vi' ? 'Phát triển bởi Nguyễn Trần Tiến Anh' : 'Developed by  Nguyen Tran Tien Anh'} </Text>
-          <Text style={[styles.appVersion, { color: colors.subtitle }]}> {language === 'vi' ? 'Phiên bản ứng dụng 1.0.1' : 'App Version 1.0.1'} </Text>
+          <Text style={[styles.appVersion, { color: colors.subtitle }]}> {language === 'vi' ? 'Phiên bản ứng dụng 1.0.3' : 'App Version 1.0.3'} </Text>
         </View>
       </View>
 
       {/* Rating Modal */}
       <Modal visible={isRatingModalVisible} transparent animationType="fade">
-        {/* ...rating modal code... */}
+        <Pressable style={styles.modalContainer} onPress={() => setRatingModalVisible(false)}>
+          <Pressable style={[styles.modalView, { backgroundColor: colors.card }]} onPress={(e) => e.stopPropagation()}>
+            {/* Close Icon */}
+            <TouchableOpacity
+              style={{ position: 'absolute', top: 16, right: 16, zIndex: 10 }}
+              onPress={() => setRatingModalVisible(false)}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Feather name="x" size={28} color={colors.text} />
+            </TouchableOpacity>
+            <Text style={[styles.modalTitle, { color: colors.text, marginTop: 16 }]}> 
+              {language === 'vi' ? 'Đánh giá ứng dụng' : 'Rate the App'}
+            </Text>
+            <View style={styles.starsContainer}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <TouchableOpacity key={star} onPress={() => setRating(star)}>
+                  <Feather
+                    name={star <= rating ? 'star' : 'star'}
+                    size={32}
+                    color={star <= rating ? '#FFD700' : colors.border}
+                    style={{ opacity: star <= rating ? 1 : 0.4 }}
+                  />
+                </TouchableOpacity>
+              ))}
+            </View>
+            <TouchableOpacity
+              style={[styles.submitButton, { backgroundColor: colors.primary }]}
+              onPress={handleSubmitRating}
+              disabled={rating === 0}
+            >
+              <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>
+                {language === 'vi' ? 'Gửi đánh giá' : 'Submit'}
+              </Text>
+            </TouchableOpacity>
+          </Pressable>
+        </Pressable>
       </Modal>
 
       {/* Language Selection Modal */}

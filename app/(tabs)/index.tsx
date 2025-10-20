@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppContext } from '../../components/AppContext';
@@ -16,14 +16,13 @@ export default function HomePage() {
   const { theme, language } = useAppContext();
   const colors = themeColors[theme];
   const text = localeText[language];
-  const isDark = theme === 'dark';
 
   const [countries, setCountries] = useState<Country[]>([]);
   const [filteredCountries, setFilteredCountries] = useState<Country[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRegion, setSelectedRegion] = useState('');
-  const [sortBy, setSortBy] = useState('name');
+  const [sortBy, setSortBy] = useState<'name' | 'population' | 'area'>('name');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
 
@@ -32,17 +31,30 @@ export default function HomePage() {
     loadFavorites();
   }, []);
 
-  useEffect(() => {
-    const filtered = filterCountries(
-      countries,
-      searchQuery,
-      selectedRegion,
-      null,
-      sortBy,
-     
-    );
-    setFilteredCountries(filtered);
-  }, [countries, searchQuery, selectedRegion, sortBy, sortOrder]);
+  // Khi quay lại tab Home → tự reload favorites để icon trái tim đồng bộ
+  useFocusEffect(
+    useCallback(() => {
+      loadFavorites();
+    }, [])
+  );
+
+useEffect(() => {
+  // filterCountries: (countries, searchQuery, region, extra?, sortBy?)
+  let filtered = filterCountries(
+    countries,
+    searchQuery,
+    selectedRegion,
+    null,
+    sortBy
+  );
+
+  // Nếu muốn hỗ trợ sắp xếp DESC mà không sửa hàm filterCountries:
+  if (sortOrder === 'desc') {
+    filtered = [...filtered].reverse();
+  }
+
+  setFilteredCountries(filtered);
+}, [countries, searchQuery, selectedRegion, sortBy, sortOrder]);
 
   const loadCountries = async () => {
     try {
@@ -61,9 +73,15 @@ export default function HomePage() {
     try {
       const stored = await AsyncStorage.getItem(FAVORITES_KEY);
       if (stored) {
-        const favoriteCountries = JSON.parse(stored);
-        const favoriteIds = new Set<string>(favoriteCountries.map((c: Country) => c.cca3 || '').filter(Boolean));
+        const favoriteCountries: Country[] = JSON.parse(stored);
+        const favoriteIds = new Set<string>(
+          favoriteCountries
+            .map((c) => c.cca3 || '')
+            .filter(Boolean)
+        );
         setFavorites(favoriteIds);
+      } else {
+        setFavorites(new Set());
       }
     } catch (error) {
       console.error('Error loading favorites:', error);
@@ -74,23 +92,23 @@ export default function HomePage() {
     try {
       const stored = await AsyncStorage.getItem(FAVORITES_KEY);
       let favoriteCountries: Country[] = stored ? JSON.parse(stored) : [];
-      
-      const isCurrentlyFavorite = favoriteCountries.some(fav => fav.cca3 === country.cca3);
-      
+
+      const isCurrentlyFavorite = favoriteCountries.some((fav) => fav.cca3 === country.cca3);
+
       if (isCurrentlyFavorite) {
-        // Remove from favorites
-        favoriteCountries = favoriteCountries.filter(fav => fav.cca3 !== country.cca3);
-        setFavorites(prev => {
-          const newSet = new Set(prev);
-          newSet.delete(country.cca3 || '');
-          return newSet;
+        // Bỏ thích
+        favoriteCountries = favoriteCountries.filter((fav) => fav.cca3 !== country.cca3);
+        setFavorites((prev) => {
+          const next = new Set(prev);
+          next.delete(country.cca3 || '');
+          return next;
         });
       } else {
-        // Add to favorites
+        // Thêm thích
         favoriteCountries.push(country);
-        setFavorites(prev => new Set([...prev, country.cca3 || '']));
+        setFavorites((prev) => new Set([...prev, country.cca3 || '']));
       }
-      
+
       await AsyncStorage.setItem(FAVORITES_KEY, JSON.stringify(favoriteCountries));
     } catch (error) {
       console.error('Error toggling favorite:', error);
@@ -100,7 +118,7 @@ export default function HomePage() {
   const navigateToDetail = (country: Country) => {
     router.push({
       pathname: '/CountryDetail',
-      params: { country: JSON.stringify(country) }
+      params: { country: JSON.stringify(country) },
     });
   };
 
@@ -114,7 +132,7 @@ export default function HomePage() {
             backgroundColor: colors.card,
             borderColor: colors.border,
             shadowColor: colors.shadow ?? '#000',
-          }
+          },
         ]}
         activeOpacity={0.7}
         onPress={() => navigateToDetail(item)}
@@ -122,12 +140,15 @@ export default function HomePage() {
         <Image
           source={{ uri: item.flags?.png }}
           style={styles.flag}
-          defaultSource={require('../../assets/logo1.png')}
+          defaultSource={require('../../assets/logo2.png')}
         />
         <View style={styles.countryInfo}>
-          <Text style={[styles.countryName, { color: colors.text }]}>{item.name?.common || (language === 'vi' ? 'Không rõ' : 'Unknown')}</Text>
+          <Text style={[styles.countryName, { color: colors.text }]}>
+            {item.name?.common || (language === 'vi' ? 'Không rõ' : 'Unknown')}
+          </Text>
           <Text style={[styles.countryDetails, { color: colors.subtitle }]}>
-            {item.capital?.[0] || (language === 'vi' ? 'Không có thủ đô' : 'No capital')} • {item.region || (language === 'vi' ? 'Không rõ khu vực' : 'Unknown region')}
+            {item.capital?.[0] || (language === 'vi' ? 'Không có thủ đô' : 'No capital')} •{' '}
+            {item.region || (language === 'vi' ? 'Không rõ khu vực' : 'Unknown region')}
           </Text>
           <Text style={[styles.population, { color: colors.subtitle }]}>
             {language === 'vi' ? 'Dân số' : 'Population'}: {(item.population || 0).toLocaleString()}
@@ -137,18 +158,17 @@ export default function HomePage() {
           <TouchableOpacity
             style={[
               styles.favoriteButton,
-              { backgroundColor: colors.chipBg, borderColor: colors.border }
+              { backgroundColor: colors.chipBg, borderColor: colors.border },
             ]}
-            onPress={(e) => {
-              e.stopPropagation();
+            onPress={() => {
               toggleFavorite(item);
             }}
             activeOpacity={0.7}
           >
             <MaterialCommunityIcons
-              name={isFavorite ? "heart" : "heart-outline"}
+              name={isFavorite ? 'heart' : 'heart-outline'}
               size={24}
-              color={isFavorite ? colors.danger ?? "#EF4444" : colors.subtitle}
+              color={isFavorite ? colors.danger ?? '#EF4444' : colors.subtitle}
             />
           </TouchableOpacity>
           <MaterialCommunityIcons name="chevron-right" size={24} color={colors.subtitle} />
@@ -159,24 +179,20 @@ export default function HomePage() {
 
   const renderRegionFilter = ({ item }: { item: string }) => (
     <TouchableOpacity
-      style={[
-        styles.regionChipModern,
-        selectedRegion === item && styles.regionChipModernActive
-      ]}
+      style={[styles.regionChipModern, selectedRegion === item && styles.regionChipModernActive]}
       onPress={() => setSelectedRegion(selectedRegion === item ? '' : item)}
       activeOpacity={0.85}
     >
       <MaterialCommunityIcons
         name="map-marker-radius"
         size={18}
-        color={selectedRegion === item ? "#fff" : "#2563EB"}
+        color={selectedRegion === item ? '#fff' : '#2563EB'}
         style={{ marginRight: 6 }}
       />
-      <Text style={[
-        styles.regionChipTextModern,
-        selectedRegion === item && styles.regionChipTextModernActive
-      ]}>
-        {item}
+      <Text
+        style={[styles.regionChipTextModern, selectedRegion === item && styles.regionChipTextModernActive]}
+      >
+        {language === 'vi' ? item : ((text as any).regionNames?.[item] || item)}
       </Text>
     </TouchableOpacity>
   );
@@ -196,12 +212,23 @@ export default function HomePage() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={[
-        styles.headerRow,
-        { backgroundColor: colors.card, borderBottomColor: colors.border, shadowColor: colors.shadow ?? '#000' }
-      ]}>
+      <View
+        style={[
+          styles.headerRow,
+          { backgroundColor: colors.card, borderBottomColor: colors.border, shadowColor: colors.shadow ?? '#000' },
+        ]}
+      >
         <View style={styles.headerLeft}>
-          <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: colors.chipBg, alignItems: 'center', justifyContent: 'center' }}>
+          <View
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: 12,
+              backgroundColor: colors.chipBg,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <MaterialCommunityIcons name="earth" size={22} color={colors.primary} />
           </View>
         </View>
@@ -212,23 +239,23 @@ export default function HomePage() {
         </View>
         <View style={styles.headerRight}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Text style={[styles.subtitleSmall, { color: colors.subtitle }]}>
-              {filteredCountries.length}
-            </Text>
+            <Text style={[styles.subtitleSmall, { color: colors.subtitle }]}>{filteredCountries.length}</Text>
             <MaterialCommunityIcons name="flag" size={18} color={colors.primary} />
           </View>
         </View>
       </View>
 
-      {/* Thanh tìm kiếm hiện đại */}
-      <View style={[
-        styles.searchContainerModern,
-        {
-          backgroundColor: colors.card,
-          borderColor: colors.border,
-          shadowColor: colors.primary
-        }
-      ]}>
+      {/* Thanh tìm kiếm */}
+      <View
+        style={[
+          styles.searchContainerModern,
+          {
+            backgroundColor: colors.card,
+            borderColor: colors.border,
+            shadowColor: colors.primary,
+          },
+        ]}
+      >
         <MaterialCommunityIcons name="magnify" size={22} color={colors.primary} style={styles.searchIconModern} />
         <TextInput
           style={[styles.searchInputModern, { color: colors.text }]}
@@ -244,68 +271,60 @@ export default function HomePage() {
         )}
       </View>
 
-      {/* Lọc khu vực hiện đại */}
+      {/* Lọc theo khu vực */}
       <View style={styles.filtersContainerModern}>
         <FlatList
           horizontal
           showsHorizontalScrollIndicator={false}
           data={REGIONS}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={[
-                styles.regionChipModern,
-                { backgroundColor: selectedRegion === item ? colors.primary : colors.chipBg, borderColor: selectedRegion === item ? colors.primary : colors.border, shadowColor: selectedRegion === item ? colors.primary : colors.shadow ?? '#000' },
-                selectedRegion === item && styles.regionChipModernActive
-              ]}
-              onPress={() => setSelectedRegion(selectedRegion === item ? '' : item)}
-              activeOpacity={0.85}
-            >
-              <MaterialCommunityIcons
-                name="map-marker-radius"
-                size={18}
-                color={selectedRegion === item ? "#fff" : colors.primary}
-                style={{ marginRight: 6 }}
-              />
-              <Text style={[
-                    styles.regionChipTextModern,
-                    { color: selectedRegion === item ? "#fff" : colors.primary }
-                  ]}>
-                    {language === 'vi' ? item : ((text as any).regionNames?.[item] || item)}
-                  </Text>
-            </TouchableOpacity>
-          )}
+          renderItem={renderRegionFilter}
           keyExtractor={(item) => item}
           style={styles.regionListModern}
         />
       </View>
 
+      {/* Sắp xếp */}
       <View style={styles.sortContainer}>
         <Text style={[styles.sortLabel, { color: colors.subtitle }]}>
           {language === 'vi' ? 'Sắp xếp:' : 'Sort:'}
         </Text>
+
         <TouchableOpacity
           style={[
             styles.sortOption,
-            { backgroundColor: sortBy === 'name' ? colors.primary : colors.card, borderColor: sortBy === 'name' ? colors.primary : colors.border, shadowColor: sortBy === 'name' ? colors.primary : colors.shadow ?? '#000' },
-            sortBy === 'name' && styles.sortOptionActive
+            {
+              backgroundColor: sortBy === 'name' ? colors.primary : colors.card,
+              borderColor: sortBy === 'name' ? colors.primary : colors.border,
+              shadowColor: sortBy === 'name' ? colors.primary : colors.shadow ?? '#000',
+            },
+            sortBy === 'name' && styles.sortOptionActive,
           ]}
           onPress={() => {
             setSortBy('name');
             setSortOrder('asc');
           }}
         >
-          <Text style={[
-            styles.sortOptionText,
-            { color: sortBy === 'name' ? '#fff' : colors.subtitle }
-          ]}>
+          <Text
+            style={[
+              styles.sortOptionText,
+              { color: sortBy === 'name' ? '#fff' : colors.subtitle },
+            ]}
+          >
             {language === 'vi' ? 'Tên (A-Z)' : 'Name (A-Z)'}
           </Text>
         </TouchableOpacity>
+
         <TouchableOpacity
           style={[
             styles.sortOption,
-            { backgroundColor: sortBy === 'population' ? colors.primary : colors.card, borderColor: sortBy === 'population' ? colors.primary : colors.border, shadowColor: sortBy === 'population' ? colors.primary : colors.shadow ?? '#000', flexDirection: 'row', alignItems: 'center' },
-            sortBy === 'population' && styles.sortOptionActive
+            {
+              backgroundColor: sortBy === 'population' ? colors.primary : colors.card,
+              borderColor: sortBy === 'population' ? colors.primary : colors.border,
+              shadowColor: sortBy === 'population' ? colors.primary : colors.shadow ?? '#000',
+              flexDirection: 'row',
+              alignItems: 'center',
+            },
+            sortBy === 'population' && styles.sortOptionActive,
           ]}
           onPress={() => {
             setSortBy('population');
@@ -315,21 +334,30 @@ export default function HomePage() {
           <MaterialCommunityIcons
             name="arrow-up"
             size={16}
-            color={sortBy === 'population' ? "#fff" : colors.subtitle}
+            color={sortBy === 'population' ? '#fff' : colors.subtitle}
             style={{ marginRight: 4 }}
           />
-          <Text style={[
-            styles.sortOptionText,
-            { color: sortBy === 'population' ? '#fff' : colors.subtitle }
-          ]}>
+          <Text
+            style={[
+              styles.sortOptionText,
+              { color: sortBy === 'population' ? '#fff' : colors.subtitle },
+            ]}
+          >
             {language === 'vi' ? 'Dân số' : 'Population'}
           </Text>
         </TouchableOpacity>
+
         <TouchableOpacity
           style={[
             styles.sortOption,
-            { backgroundColor: sortBy === 'area' ? colors.primary : colors.card, borderColor: sortBy === 'area' ? colors.primary : colors.border, shadowColor: sortBy === 'area' ? colors.primary : colors.shadow ?? '#000', flexDirection: 'row', alignItems: 'center' },
-            sortBy === 'area' && styles.sortOptionActive
+            {
+              backgroundColor: sortBy === 'area' ? colors.primary : colors.card,
+              borderColor: sortBy === 'area' ? colors.primary : colors.border,
+              shadowColor: sortBy === 'area' ? colors.primary : colors.shadow ?? '#000',
+              flexDirection: 'row',
+              alignItems: 'center',
+            },
+            sortBy === 'area' && styles.sortOptionActive,
           ]}
           onPress={() => {
             setSortBy('area');
@@ -339,13 +367,15 @@ export default function HomePage() {
           <MaterialCommunityIcons
             name="arrow-up"
             size={16}
-            color={sortBy === 'area' ? "#fff" : colors.subtitle}
+            color={sortBy === 'area' ? '#fff' : colors.subtitle}
             style={{ marginRight: 4 }}
           />
-          <Text style={[
-            styles.sortOptionText,
-            { color: sortBy === 'area' ? '#fff' : colors.subtitle }
-          ]}>
+          <Text
+            style={[
+              styles.sortOptionText,
+              { color: sortBy === 'area' ? '#fff' : colors.subtitle },
+            ]}
+          >
             {language === 'vi' ? 'Diện tích' : 'Area'}
           </Text>
         </TouchableOpacity>
@@ -387,9 +417,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     borderBottomWidth: 1,
     borderColor: '#E2E8F0',
-    //
     backgroundColor: '#EFF6FF',
-    
     margin: 10,
     shadowColor: '#2563EB',
     shadowOffset: { width: 0, height: 2 },
@@ -531,9 +559,6 @@ const styles = StyleSheet.create({
     color: '#64748B',
     fontWeight: '600',
   },
-  sortOptionTextActive: {
-    color: '#FFFFFF',
-  },
   list: {
     flex: 1,
     paddingHorizontal: 24,
@@ -597,4 +622,3 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
-
